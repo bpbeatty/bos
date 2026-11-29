@@ -25,7 +25,7 @@ images:
   - name: base-44
     image: ghcr.io/ublue-os/base-main
     tag: 44
-    digest: sha256:40e65a25ce4e603fb46c662e3d83b6f4805a30c265feefa90b608e09c02c8087
+    digest: sha256:646f072f8b22f0e0386e883fd6fefae0f3e877752e4a9a1f51e576f8a20468ae
 
   # Bazzite
   - name: bazzite-gnome
@@ -37,28 +37,28 @@ images:
   - name: bluefin
     image: ghcr.io/ublue-os/bluefin
     tag: stable-daily
-    digest: sha256:f05699b2048b5bf35116eb2bac2300853cb0bfb448b0d48b1fd01788beb24ab2
+    digest: sha256:bdfec4b42aea78da97788b19b6caa66bede93758ba8c38b31517b6e345527b0a
 
   - name: bluefin-dx
     image: ghcr.io/ublue-os/bluefin-dx
     tag: stable-daily
-    digest: sha256:8be8078a094be9a29f55db1c3f6f64105de22c79ffaf5d02ba9db84f01cd5940
+    digest: sha256:cc978131f2357596e926879e27858ba340c5d182c245d0750a13e5507c4eea55
 
   - name: bluefin-nvidia
     image: ghcr.io/ublue-os/bluefin-nvidia-open
     tag: stable-daily
-    digest: sha256:f72914808a7c6f2b7d994003f6bb619943f1717838ba6dfcc899993c9f18038f
+    digest: sha256:565d81f0685ce27a125f47c02ed25fe2ccdf6ba66583c487b3ab7d9a2f8d67da
 
   - name: bluefin-dx-nvidia
     image: ghcr.io/ublue-os/bluefin-dx-nvidia-open
     tag: stable-daily
-    digest: sha256:49896a54f7676cd3205746856687f81d496a6183275e332cdb483aa3b3c9f129
+    digest: sha256:94de63ee77e16015d38e7d340c624cebdc510f0aa5784205f51e5d861c65b0fe
 
   # Brew
   - name: brew
     image: ghcr.io/ublue-os/brew
     tag: latest
-    digest: sha256:9c51c948d48de69b0fadfb3d97dc1a7eaa91a4e5a2af7b2b6626fdd8fca362b1
+    digest: sha256:5f432f48d8638406765feffbbb2f2f1e20c22a3e9e6d718605f40e67af18545c
 
   # Common
   - name: common
