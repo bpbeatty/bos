@@ -51,7 +51,7 @@ jobs:
         image: ["${{ fromJson(needs.get-images.outputs.images) }}"]
     container:
       # yamllint disable-line rule:line-length rule:comments
-      image: "ghcr.io/ublue-os/devcontainer:latest@sha256:f0b85d005e01c0e5cf232fd91852a86423d3a4efa1f265e0fd5907aff54f574d"
+      image: "ghcr.io/ublue-os/devcontainer:latest@sha256:4fd4d8ffa37f13604668123e77332fbb8bf5ea16b24fdcc921483e9dc0fc6479"
       # yamllint disable-line rule:line-length rule:comments
       options: "--privileged --volume /:/host-sys --volume /var/lib/containers:/var/lib/containers --volume /var/tmp:/var/tmp --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt label=disable --user 0:0"
     steps:

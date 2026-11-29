@@ -5,15 +5,15 @@ images:
   - name: akmods-stable
     image: ghcr.io/ublue-os/akmods
     tag: coreos-stable-45
-    digest: sha256:4c51f9ca5c026ead8737b1929fe9d5a5e0c368ac30cb85849ea1ea448f26e1ea
+    digest: sha256:b74133d5ad862340fbb36359fbf68a82fd8a363e4c354d20c4798e93470f1a0e
   - name: akmods-nvidia-open-stable
     image: ghcr.io/ublue-os/akmods-nvidia-open
     tag: coreos-stable-45
-    digest: sha256:373cc1a8117f5de39649b866eabb90f6309601e7fa9646036e91ff6f797a58f2
+    digest: sha256:162806ff7313c7c0ef5a5592233ce73e2190d95ccd961635bd439254e3dbb2d0
   - name: akmods-zfs-stable
     image: ghcr.io/ublue-os/akmods-zfs
     tag: coreos-stable-45
-    digest: sha256:c9627a72898e06a763fdacb8b7eff78b3efc8b9a4a21ba35bcd9336e75689c0d
+    digest: sha256:408c19acc9ff6d72b29b90e11adfa529a0f69b156be517225cdbd3b0abb38eb8
 
   # Fedora 43
   - name: base-43
@@ -25,7 +25,7 @@ images:
   - name: base-44
     image: ghcr.io/ublue-os/base-main
     tag: 44
-    digest: sha256:646f072f8b22f0e0386e883fd6fefae0f3e877752e4a9a1f51e576f8a20468ae
+    digest: sha256:4f84e707792da15285208278fd8b2280c8f50ccaf6ede6723f82ae43c3210211
 
   # Bazzite
   - name: bazzite-gnome
