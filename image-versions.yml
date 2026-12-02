@@ -25,7 +25,7 @@ images:
   - name: base-44
     image: ghcr.io/ublue-os/base-main
     tag: 44
-    digest: sha256:2bb1510ba98867ffba722e161b22120b72231477a5f7f8795ec8956862edd248
+    digest: sha256:4824fb211c2d74d3ea148fa487cfe0a4df6e391ab4fe5f240a0b4fc09e7daff8
 
   # Bazzite
   - name: bazzite-gnome
@@ -42,7 +42,7 @@ images:
   - name: bluefin-dx
     image: ghcr.io/ublue-os/bluefin-dx
     tag: stable-daily
-    digest: sha256:8b8ce0b19e2718449b46305945efccfa676bbab1dc8fac47c91bd4c48aa66125
+    digest: sha256:ee81bfcb6a2d161a8c818df043c6309023b03205404ee79052306669f7be5ad7
 
   - name: bluefin-nvidia
     image: ghcr.io/ublue-os/bluefin-nvidia-open
