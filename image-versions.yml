@@ -13,7 +13,7 @@ images:
   - name: akmods-zfs-stable
     image: ghcr.io/ublue-os/akmods-zfs
     tag: coreos-stable-45
-    digest: sha256:7e6761b6e40e450324582139e63ab8b671f6efd7cb8dc65a246543affac93618
+    digest: sha256:ef02495517b4d96c5e0dc21d0eb13053327607bc41904967243b733cc3da7f26
 
   # Fedora 43
   - name: base-43
