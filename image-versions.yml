@@ -42,7 +42,7 @@ images:
   - name: bluefin-dx
     image: ghcr.io/ublue-os/bluefin-dx
     tag: stable-daily
-    digest: sha256:c1f41364e41459bf4307f837e417ae5ebda18fd3488a2fb109a2e2062d1c3560
+    digest: sha256:205ac6a8e2205c5c5d1d91369b62dec994f80e23271c7b99418b04b6e0dcff6c
 
   - name: bluefin-nvidia
     image: ghcr.io/ublue-os/bluefin-nvidia-open
