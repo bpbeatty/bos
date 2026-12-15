@@ -5,15 +5,15 @@ images:
   - name: akmods-stable
     image: ghcr.io/ublue-os/akmods
     tag: coreos-stable-45
-    digest: sha256:fe6512306f47bcf6112757ca800f7d877cb0f68f34869ff4475c8379ca27c422
+    digest: sha256:97dd21d11ae409cc323b0325e22462c32f1a2775c2369be67c3ec19b36eebfc8
   - name: akmods-nvidia-open-stable
     image: ghcr.io/ublue-os/akmods-nvidia-open
     tag: coreos-stable-45
-    digest: sha256:25d50b94c2a2338974e0688407ffc0824e9c52a65be819b35b8bb8170abac796
+    digest: sha256:17026868cce510aede3c18aa043767fd46c748f43ff0e133ab6053c9292919f2
   - name: akmods-zfs-stable
     image: ghcr.io/ublue-os/akmods-zfs
     tag: coreos-stable-45
-    digest: sha256:92f33c7562239c4886acd9f1dfe9257d86431d3f881491b9a5c873f02500e36d
+    digest: sha256:bed5803de2b0bf89168bcf1598b0a239210e9f84ea580086be0a2c7355704843
 
   # Fedora 43
   - name: base-43
@@ -37,22 +37,22 @@ images:
   - name: bluefin
     image: ghcr.io/ublue-os/bluefin
     tag: stable-daily
-    digest: sha256:90511bb4f8868d1f20450c452bb604f74c671ced5d294df5debeb4161c25fab9
+    digest: sha256:1a8887e5abec9911a608044544d4bac374c5389358bacac6777a0fbef02f684e
 
   - name: bluefin-dx
     image: ghcr.io/ublue-os/bluefin-dx
     tag: stable-daily
-    digest: sha256:e6f8d2e406d7290fa7d8b41a0d114c88df45c232ea099620bf04d5434b3a6be7
+    digest: sha256:9713a3b4d14b5f2d9da25429f9c73abd8c0a73aa059708061fc69a43d9678e34
 
   - name: bluefin-nvidia
     image: ghcr.io/ublue-os/bluefin-nvidia-open
     tag: stable-daily
-    digest: sha256:20e2f5acb4e6e9249914f19ba7a9419dce3d5043da68137681a0da6ff7988519
+    digest: sha256:c4f4cf9106c3fc02bbd00165f79d6ca8d41f2362cb4a837c342ac8acd460bae2
 
   - name: bluefin-dx-nvidia
     image: ghcr.io/ublue-os/bluefin-dx-nvidia-open
     tag: stable-daily
-    digest: sha256:7eeba632345c6a0a042fa40c5ee48c8b68ec3afae6a54f83878c5e9ee886581a
+    digest: sha256:cf1b330db796a15a8c8a06e319437aea541218296170cdc57193375b147f6309
 
   # Brew
   - name: brew
