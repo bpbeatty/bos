@@ -37,22 +37,22 @@ images:
   - name: bluefin
     image: ghcr.io/ublue-os/bluefin
     tag: stable-daily
-    digest: sha256:a5b3e5c59716bff40eda36e66ec9e592ccc296bcdb37d186f2270f6e412e8baa
+    digest: sha256:e62fdf4cc121bb0fd307febaae90a1f4ceb56f5f6ff93e92cff5e829e11c335e
 
   - name: bluefin-dx
     image: ghcr.io/ublue-os/bluefin-dx
     tag: stable-daily
-    digest: sha256:df8df4ddd63e476397721ef53dcff3aae98af7e3bc62e07a8c22fea421c7f7b9
+    digest: sha256:d6bd7d165efceb6cd3467a8c9ee307c84e743723c59a7c2ee3648735d84cc06e
 
   - name: bluefin-nvidia
     image: ghcr.io/ublue-os/bluefin-nvidia-open
     tag: stable-daily
-    digest: sha256:864eba3dd609d59888a0984e25a2f209194f6e3445aa34957eff418a0368dd99
+    digest: sha256:5eb365426c445973613e232077fe71ba520bff0f479ce81c6dd89bb1fc6958b3
 
   - name: bluefin-dx-nvidia
     image: ghcr.io/ublue-os/bluefin-dx-nvidia-open
     tag: stable-daily
-    digest: sha256:30f6276560fcbb1962c71499c34201003c567ebc0c092bcbbcc1bbb50ae14113
+    digest: sha256:22059be5ea4130b159c64947f041a3089eb75d341380314dbae83a3a8cb8efa7
 
   # Brew
   - name: brew
