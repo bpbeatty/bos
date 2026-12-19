@@ -5,15 +5,15 @@ images:
   - name: akmods-stable
     image: ghcr.io/ublue-os/akmods
     tag: coreos-stable-45
-    digest: sha256:8e6599a69f9e7c30bbbc9647bad33451aef1953359e1b43ec20e2889134ee54b
+    digest: sha256:243e3240993e1c396a11d54d2977d79e20fe2267e9ca1ca28deb430c6c2e35f5
   - name: akmods-nvidia-open-stable
     image: ghcr.io/ublue-os/akmods-nvidia-open
     tag: coreos-stable-45
-    digest: sha256:00d7e209d62ba0023b17ea7a01acd2e684fc513f9a208d7c3b44c6e38264ca45
+    digest: sha256:472caa81760f3e9659792f80c6813dc417e2e37d8e068b6d5d5f1d72fa89c094
   - name: akmods-zfs-stable
     image: ghcr.io/ublue-os/akmods-zfs
     tag: coreos-stable-45
-    digest: sha256:62571bcfcbc5baf87661b1f644c3c81d5b5854ee8336be9108b6047b200ae5cc
+    digest: sha256:0ae25e6f89ed8ad5e2d292e922982ffae2b87062756218ca4ec59ef4e68b43b7
 
   # Fedora 43
   - name: base-43
