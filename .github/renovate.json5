@@ -4,6 +4,12 @@
     'config:best-practices',
   ],
   rebaseWhen: 'never',
+  platformAutomerge: true,
+  quadlet: {
+    managerFilePatterns: [
+      '/\\.container$/',
+    ],
+  },
   customManagers: [
     {
       customType: 'regex',
@@ -27,6 +33,15 @@
     },
   ],
   packageRules: [
+    {
+      automerge: true,
+      matchPackageNames: [
+        'ghcr.io/bpbeatty/boxkit',
+      ],
+      matchUpdateTypes: [
+        'digest',
+      ],
+    },
     {
       automerge: true,
       groupName: 'Base Images',
