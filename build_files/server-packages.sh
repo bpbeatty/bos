@@ -18,6 +18,7 @@ SERVER_PACKAGES=(
     gqrx
     just
     jq
+    nut
     rclone
     sbsigntools
     skopeo
