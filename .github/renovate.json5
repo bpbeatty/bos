@@ -35,6 +35,15 @@
   packageRules: [
     {
       automerge: true,
+      matchPackageNames: [
+        'ghcr.io/bpbeatty/boxkit',
+      ],
+      matchUpdateTypes: [
+        'digest',
+      ],
+    },
+    {
+      automerge: true,
       groupName: 'Base Images',
       matchPackageNames: [
         'ghcr.io/ublue-os/*',
