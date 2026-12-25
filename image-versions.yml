@@ -58,7 +58,7 @@ images:
   - name: common
     image: ghcr.io/projectbluefin/common
     tag: latest
-    digest: sha256:7f5c6f46803da21310db667c2b285d02a90060f8c6dabccd08f46ff463c9f0fd
+    digest: sha256:d71950734d2b4b4f3570a000d07b75de743b445f7a9cd8f9466e62192d942243
 
   # Chunkah
   - name: chunkah
