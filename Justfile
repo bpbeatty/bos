@@ -81,7 +81,6 @@ build image="bluefin": (build-image image) (secureboot "localhost" / repo_image_
 build-image image="bluefin":
     #!/usr/bin/bash
     {{ ci_grouping }}
-    {{ verify-container }}
     echo "################################################################################"
     echo "image  := {{ image }}"
     echo "PODMAN := {{ PODMAN }}"
@@ -108,7 +107,7 @@ build-image image="bluefin":
     esac
 
     # Check Base Container
-    verify-container "${check#*-os/}"
+    {{ just }} verify-container "${check#*-os/}"
 
     # AKMODS
     {{ if image =~ 'beta' { 'akmods_version=testing' } else if image =~ 'aurora|bluefin|cosmic' { 'akmods_version=stable' } else { '' } }}
@@ -130,7 +129,12 @@ build-image image="bluefin":
     skopeo inspect docker://{{ if image =~ 'cosmic|(aurora.*|bluefin.*)-beta' { '"${akmods/:*@/@}"' } else { '"${check/:*@/@}"' } }} > "$BUILDTMP/inspect-{{ image }}.json"
 
     # Get The Version
-    fedora_version="$(jq -r '.Labels["ostree.linux"]' < "$BUILDTMP/inspect-{{ image }}.json" | grep -oP 'fc\K[0-9]+')"
+    ostree_linux="$(jq -r '.Labels["ostree.linux"] // empty' < "$BUILDTMP/inspect-{{ image }}.json")"
+    if [[ -n "$ostree_linux" ]]; then
+        fedora_version="$(echo "$ostree_linux" | grep -oP 'fc\K[0-9]+')"
+    else
+        fedora_version="$(jq -r '.Labels["org.opencontainers.image.version"] // empty' < "$BUILDTMP/inspect-{{ image }}.json" | grep -oP '^[0-9]+')"
+    fi
     VERSION="{{ image }}-${fedora_version}.$(date +%Y%m%d)"
     skopeo list-tags docker://{{ FQ_IMAGE_NAME }} > "$BUILDTMP"/repotags.json
     if [[ $(jq "any(.Tags[]; contains(\"$VERSION\"))" < "$BUILDTMP"/repotags.json) == "true" ]]; then
@@ -158,10 +162,12 @@ build-image image="bluefin":
         "--label" "org.opencontainers.image.title={{ repo_image_name }}"
         "--label" "org.opencontainers.image.version=$VERSION"
         "--label" "ostree.kernel_flavor={{ if image =~ 'bazzite' { 'bazzite' } else if image =~ 'beta' { 'coreos-testing' } else { 'coreos-stable' } }}"
-        "--label" "ostree.linux=$(jq -r '.Labels["ostree.linux"]' < "$BUILDTMP"/inspect-{{ image }}.json)"
         "--label" "containers.bootc=1"
         "--label" "ostree.bootable=true"
     )
+    if [[ -n "$ostree_linux" ]]; then
+        BUILD_ARGS+=("--label" "ostree.linux=$ostree_linux")
+    fi
 
     #Build Args
     BUILD_ARGS+=(
@@ -252,9 +258,19 @@ run-iso image="bluefin":
 # Verify Container with Cosign
 [group('Utility')]
 verify-container container registry="ghcr.io/ublue-os" key="":
-    if ! cosign verify --key "{{ if key == '' { 'https://raw.githubusercontent.com/ublue-os/main/main/cosign.pub' } else { key } }}" "{{ if registry != '' { registry / container } else { container } }}" >/dev/null; then \
-        echo "NOTICE: Verification failed. Please ensure your public key is correct." && exit 1 \
-    ; fi
+    #!/usr/bin/bash
+    set -eou pipefail
+    if [[ "${SKIP_VERIFY:-}" == "true" ]]; then
+        echo "Local build detected: Skipping cosign container verification..."
+        exit 0
+    fi
+    target="{{ if registry != '' { registry / replace_regex(container, ':.*@', '@') } else { replace_regex(container, ':.*@', '@') } }}"
+    default_key="https://raw.githubusercontent""."com/ublue-os/main/main/cosign.pub
+    key="{{ if key == '' { '$default_key' } else { key } }}"
+    if ! cosign verify --key "$key" "$target" >/dev/null; then
+        echo "NOTICE: Verification failed for $target. Please ensure your public key is correct." >&2
+        exit 1
+    fi
 
 # Secureboot Check
 [group('Image')]
@@ -263,10 +279,13 @@ secureboot image="bluefin":
     {{ ci_grouping }}
     set -eoux pipefail
     # Get the vmlinuz to check
-    kernel_release=$({{ PODMAN }} inspect "{{ image }}" | jq -r '.[].Config.Labels["ostree.linux"]')
+    kernel_release=$({{ PODMAN }} inspect "{{ image }}" | jq -r '.[].Config.Labels["ostree.linux"] // empty')
     TMP=$({{ PODMAN }} create "{{ image }}" bash)
     TMPDIR="$(mktemp -d -p .)"
-    trap 'rm -rf $TMPDIR' EXIT
+    trap 'rm -rf $TMPDIR; {{ PODMAN }} rm -f "$TMP" >/dev/null 2>&1 || true' EXIT
+    if [[ -z "$kernel_release" ]]; then
+        kernel_release=$({{ PODMAN }} run --rm --entrypoint /usr/bin/sh "{{ image }}" -c 'ls -1 /usr/lib/modules | head -n 1')
+    fi
     {{ PODMAN }} cp "$TMP":/usr/lib/modules/"${kernel_release}"/vmlinuz "$TMPDIR/vmlinuz"
     {{ PODMAN }} rm "$TMP"
 
@@ -487,7 +506,15 @@ yq := `which yq 2>/dev/null || true`
 [private]
 jq := `which jq 2>/dev/null || true`
 [private]
-skopeo := `which skopeo 2>/dev/null || true`
+skopeo := if path_exists("/run/.containerenv") == "true" { \
+    if path_exists("/usr/bin/distrobox-host-exec") == "true" { \
+        "distrobox-host-exec skopeo" \
+    } else { \
+        `which skopeo 2>/dev/null || true` \
+    } \
+} else { \
+    `which skopeo 2>/dev/null || true` \
+}
 [private]
 oras := `which oras 2>/dev/null || true`
 [private]
@@ -501,29 +528,22 @@ syft := `which syft 2>/dev/null || true`
 export SUDOIF := if `id -u` == "0" { "" } else { "sudo" }
 
 # Podman By Default
-
 [private]
-export PODMAN := if path_exists("/usr/bin/podman") == "true" { env("PODMAN", "/usr/bin/podman") } else if path_exists("/usr/bin/docker") == "true" { env("PODMAN", "docker") } else { env("PODMAN", "exit 1 ; ") }
+export PODMAN := if path_exists("/run/.containerenv") == "true" { \
+    if path_exists("/usr/bin/distrobox-host-exec") == "true" { \
+        env("PODMAN", "distrobox-host-exec podman") \
+    } else { \
+        env("PODMAN", "/usr/bin/podman") \
+    } \
+} else if path_exists("/usr/bin/podman") == "true" { \
+    env("PODMAN", "/usr/bin/podman") \
+} else if path_exists("/usr/bin/docker") == "true" { \
+    env("PODMAN", "docker") \
+} else { \
+    env("PODMAN", "exit 1 ; ") \
+}
 
 # Utilities
-
-verify-container := '''
-function verify-container() {
-    # Bypass verification for local development builds
-    if [[ "${SKIP_VERIFY:-}" == "true" ]]; then
-        echo "Local build detected: Skipping cosign container verification..."
-        return 0
-    fi
-
-    local container="$1"
-    local registry="${2:-ghcr.io/ublue-os}"
-    local key="${3:-https://raw.githubusercontent.com/ublue-os/main/main/cosign.pub}"
-    local target="$registry/$container"
-    if ! cosign verify --key "$key" "$target" &>/dev/null; then
-        echo "NOTICE: Verification failed. Please ensure your public key is correct." && exit 1
-    fi
-}
-'''
 ci_grouping := '
 if [[ -n "${CI:-}" ]]; then
     echo "::group::' + style('warning') + '${BASH_SOURCE[0]##*/} step' + NORMAL + '"

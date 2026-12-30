@@ -49,7 +49,6 @@ REMOVE_PACKAGES=(
   ublue-brew
   ublue-fastfetch
   ublue-motd
-  ublue-os-signing
 )
 
 dnf5 remove -y --skip-unavailable "${REMOVE_PACKAGES[@]}" || true
@@ -57,10 +56,21 @@ dnf5 remove -y --skip-unavailable "${REMOVE_PACKAGES[@]}" || true
 dnf5 install -y --skip-unavailable --allowerasing "${SERVER_PACKAGES[@]}"
 
 # The superior default editor
-dnf5 swap -y --skip-unavailable nano-default-editor vim-default-editor || true
-dnf5 swap -y --skip-unavailable generic-logos fedora-logos || true
+dnf5 swap -y nano-default-editor vim-default-editor || true
+dnf5 swap -y generic-logos fedora-logos || true
 
-dnf5 install -y /ctx/rpms/config/bpbeatty-signing*.rpm
+# Install bpbeatty-signing alongside ublue-os-signing (allowing shared policy.json and toolbx-images files)
+rpm -ivh --replacefiles --nosignature /ctx/rpms/config/bpbeatty-signing*.rpm
+
+# Merge ublue-os and bpbeatty policy.json so both registries verify signatures
+jq -s '
+  .[0] as $ublue | .[1] as $bp |
+  $bp | .transports.docker = ($ublue.transports.docker + $bp.transports.docker)
+' /usr/share/ublue-os/signing/usr/etc/containers/policy.json \
+  /usr/share/bpbeatty/signing/usr/etc/containers/policy.json \
+  > /etc/containers/policy.json
+
+cp /etc/containers/policy.json /usr/etc/containers/policy.json
 
 # TMUX config
 tee /etc/tmux.conf <<'EOF'
