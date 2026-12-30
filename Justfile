@@ -9,47 +9,12 @@ repo_name := lowercase("bpbeatty")
 IMAGE_REGISTRY := "ghcr.io" / repo_name
 FQ_IMAGE_NAME := IMAGE_REGISTRY / repo_image_name
 
-# Images
-
-[private]
-images := '(
-
-    # Stable Images
-    [bazzite-gnome]=' + bazzite_gnome + '
-    [bluefin]=' + bluefin + '
-    [bluefin-dx]=' + bluefin_dx + '
-    [bluefin-nvidia]=' + bluefin_nvidia + '
-    [bluefin-dx-nvidia]=' + bluefin_dx_nvidia + '
-    [ucore]=' + ucore + '
-    [ucore-minimal]=' + ucore_minimal + '
-    [ucore-hci]=' + ucore_hci + '
-)'
-
 # Build Containers
 
 [private]
 chunkah := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)\"" $1', image-file, "chunkah")
 [private]
 qemu := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "qemu")
-
-# Base Containers
-
-[private]
-bazzite_gnome := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bazzite-gnome")
-[private]
-bluefin := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin")
-[private]
-bluefin_nvidia := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin-nvidia")
-[private]
-bluefin_dx := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin-dx")
-[private]
-bluefin_dx_nvidia := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin-dx-nvidia")
-[private]
-ucore := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore")
-[private]
-ucore_minimal := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore-minimal")
-[private]
-ucore_hci := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore-hci")
 
 [private]
 default:
@@ -68,6 +33,8 @@ fix:
 # Cleanup
 [group('Utility')]
 clean:
+    #!/usr/bin/bash
+    set -eou pipefail
     find {{ repo_image_name }}_* -maxdepth 0 -exec rm -rf {} \; 2>/dev/null || true
     rm -f output*.env changelog*.md version.txt previous.manifest.json
     rm -f ./*.sbom.*
@@ -87,9 +54,9 @@ build-image image="bluefin":
     echo "CI     := {{ CI }}"
     echo "################################################################################"
 
-    declare -A images={{ images }}
-    check=${images[{{ image }}]-}
-    if [[ -z "$check" ]]; then
+    check="$(yq -r '.images[] | select(.name == "{{ image }}") | "\(.image):\(.tag)@\(.digest)"' "{{ image-file }}")"
+    if [[ -z "$check" || "$check" == ":@" ]]; then
+        echo "Error: Image '{{ image }}' not found in {{ image-file }}" >&2
         exit 1
     fi
 
@@ -116,15 +83,15 @@ build-image image="bluefin":
 
     # akmods
     {{ if image =~ 'aurora|bluefin|cosmic' { 'akmods="$(yq -r ".images[] | select(.name == \"akmods-${akmods_version}\")" ' + image-file + ' | yq -r "\"\(.image):\(.tag)@\(.digest)\"")"' } else { '' } }}
-    {{ if image =~ 'aurora|bluefin|cosmic' { 'verify-container "${akmods#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DAKMODS=$akmods")' } else { '' } }}
+    {{ if image =~ 'aurora|bluefin|cosmic' { just + ' verify-container "${akmods#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DAKMODS=$akmods")' } else { '' } }}
 
     # zfs
     {{ if image =~ 'cosmic|(aurora.*|bluefin.*)-beta' { 'akmods_zfs="$(yq -r ".images[] | select(.name == \"akmods-zfs-${akmods_version}\")" ' + image-file + ' | yq -r "\"\(.image):\(.tag)@\(.digest)\"")"' } else { '' } }}
-    {{ if image =~ 'cosmic|(aurora.*|bluefin.*)-beta' { 'verify-container "${akmods_zfs#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DZFS=$akmods_zfs")' } else { '' } }}
+    {{ if image =~ 'cosmic|(aurora.*|bluefin.*)-beta' { just + ' verify-container "${akmods_zfs#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DZFS=$akmods_zfs")' } else { '' } }}
 
     # nvidia
     {{ if image =~ 'cosmic-nv.*|(aurora-nv.*|bluefin-nv.*)-beta' { 'akmods_nvidia="$(yq -r ".images[] | select(.name == \"akmods-nvidia-open-${akmods_version}\")" ' + image-file + ' | yq -r "\"\(.image):\(.tag)@\(.digest)\"")"' } else { '' } }}
-    {{ if image =~ 'cosmic-nv.*|(aurora-nv.*|bluefin-nv.*)-beta' { 'verify-container "${akmods_nvidia#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DNVIDIA=$akmods_nvidia")' } else { '' } }}
+    {{ if image =~ 'cosmic-nv.*|(aurora-nv.*|bluefin-nv.*)-beta' { just + ' verify-container "${akmods_nvidia#*-os/}"; BUILD_ARGS+=("--cpp-flag=-DNVIDIA=$akmods_nvidia")' } else { '' } }}
 
     skopeo inspect docker://{{ if image =~ 'cosmic|(aurora.*|bluefin.*)-beta' { '"${akmods/:*@/@}"' } else { '"${check/:*@/@}"' } }} > "$BUILDTMP/inspect-{{ image }}.json"
 
@@ -195,7 +162,6 @@ build-image image="bluefin":
 [group('Image')]
 rechunk image="bluefin":
     #!/usr/bin/bash
-    {{ shell('mkdir -p $1', GIT_ROOT / BUILD_DIR) }}
     {{ ci_grouping }}
     echo "################################################################################"
     echo "image  := {{ image }}"
@@ -205,6 +171,7 @@ rechunk image="bluefin":
     echo "################################################################################"
     set -eou pipefail
     {{ if CI != '' { 'set -x' } else { '' } }}
+    mkdir -p {{ GIT_ROOT / BUILD_DIR }}
     IMG="localhost/{{ repo_image_name + ":" + image }}"
     {{ PODMAN }} image exists "$IMG" || { echo "Image $IMG not found. Please build the image first." >&2; exit 1; }
     TMPDIR="$(mktemp -d -p {{ GIT_ROOT / BUILD_DIR }})"
@@ -212,11 +179,13 @@ rechunk image="bluefin":
 
     {{ PODMAN }} inspect "$IMG" > "$TMPDIR/inspect.json"
 
+    chunkah="$(yq -r '.images[] | select(.name == "chunkah") | "\(.image):\(.tag)"' "{{ image-file }}")"
+
     {{ PODMAN }} run --rm \
         --security-opt label=disable \
         --mount=type=bind,source="$TMPDIR/inspect.json",target=/tmp/inspect.json,ro \
         --mount=type=image,source="$IMG",target=/chunkah \
-        {{ chunkah }} build \
+        "$chunkah" build \
         {{ if CI != '' { '-v' } else { '' } }} \
             --prune /sysroot/ \
             --max-layers=448 \
@@ -231,7 +200,9 @@ rechunk image="bluefin":
 # Build ISO
 [group('ISO')]
 build-iso image="bluefin":
-    {{ shell("mkdir -p $1/output", GIT_ROOT / BUILD_DIR) }}
+    #!/usr/bin/bash
+    set -eou pipefail
+    mkdir -p "{{ GIT_ROOT / BUILD_DIR }}/output"
     {{ SUDOIF }} \
         HOOK_pre_initramfs="{{ if image =~ 'bazzite' { GIT_ROOT / 'iso_files/preinitramfs.sh' } else { '' } }}" \
         HOOK_post_rootfs="{{ GIT_ROOT / 'iso_files/configure_iso.sh' }}" \
@@ -252,6 +223,8 @@ build-iso image="bluefin":
 # Run ISO
 [group('ISO')]
 run-iso image="bluefin":
+    #!/usr/bin/bash
+    set -eou pipefail
     {{ if path_exists(GIT_ROOT / BUILD_DIR / "output" / repo_image_name + "-" + image + ".iso") == "true" { '' } else { just + " build-iso " + image } }}
     {{ just }} titanoboa::container-run-vm {{ GIT_ROOT / BUILD_DIR / "output" / repo_image_name + "-" + image + ".iso" }}
 
@@ -506,15 +479,7 @@ yq := `which yq 2>/dev/null || true`
 [private]
 jq := `which jq 2>/dev/null || true`
 [private]
-skopeo := if path_exists("/run/.containerenv") == "true" { \
-    if path_exists("/usr/bin/distrobox-host-exec") == "true" { \
-        "distrobox-host-exec skopeo" \
-    } else { \
-        `which skopeo 2>/dev/null || true` \
-    } \
-} else { \
-    `which skopeo 2>/dev/null || true` \
-}
+skopeo := if path_exists("/run/.containerenv") == "true" { if path_exists("/usr/bin/distrobox-host-exec") == "true" { "distrobox-host-exec skopeo" } else { `which skopeo 2>/dev/null || true` } } else { `which skopeo 2>/dev/null || true` }
 [private]
 oras := `which oras 2>/dev/null || true`
 [private]
@@ -529,19 +494,7 @@ export SUDOIF := if `id -u` == "0" { "" } else { "sudo" }
 
 # Podman By Default
 [private]
-export PODMAN := if path_exists("/run/.containerenv") == "true" { \
-    if path_exists("/usr/bin/distrobox-host-exec") == "true" { \
-        env("PODMAN", "distrobox-host-exec podman") \
-    } else { \
-        env("PODMAN", "/usr/bin/podman") \
-    } \
-} else if path_exists("/usr/bin/podman") == "true" { \
-    env("PODMAN", "/usr/bin/podman") \
-} else if path_exists("/usr/bin/docker") == "true" { \
-    env("PODMAN", "docker") \
-} else { \
-    env("PODMAN", "exit 1 ; ") \
-}
+export PODMAN := if path_exists("/run/.containerenv") == "true" { if path_exists("/usr/bin/distrobox-host-exec") == "true" { env("PODMAN", "distrobox-host-exec podman") } else { env("PODMAN", "/usr/bin/podman") } } else if path_exists("/usr/bin/podman") == "true" { env("PODMAN", "/usr/bin/podman") } else if path_exists("/usr/bin/docker") == "true" { env("PODMAN", "docker") } else { env("PODMAN", "exit 1 ; ") }
 
 # Utilities
 ci_grouping := '
