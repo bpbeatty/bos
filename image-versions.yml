@@ -48,6 +48,22 @@ images:
     tag: stable-daily
     digest: sha256:a18b2f4ec513c54f45c3b9ef61f5b4e1eb7c2c427a18c0bae05bd7834f6b9160
 
+  # ucore
+  - name: ucore-minimial
+    image: ghcr.io/ublue-os/ucore-minimial
+    tag: stable
+    digest: sha256:f7eaafda5e37be6e83ff4a09d2ecfa76078dff6c769c7b0b03dad28c322deeb0
+
+  - name: ucore
+    image: ghcr.io/ublue-os/ucore
+    tag: stable-nvidia-lts
+    digest: sha256:2eb8d339d151f46cbda1bbb99fc1dcef77aec6325b538c84568a3c52271a8994
+
+  - name: ucore-hci
+    image: ghcr.io/ublue-os/ucore-hci
+    tag: stable
+    digest: sha256:f7eaafda5e37be6e83ff4a09d2ecfa76078dff6c769c7b0b03dad28c322deeb0
+
   # Brew
   - name: brew
     image: ghcr.io/ublue-os/brew

@@ -20,7 +20,9 @@ images := '(
     [bluefin-dx]=' + bluefin_dx + '
     [bluefin-nvidia]=' + bluefin_nvidia + '
     [bluefin-dx-nvidia]=' + bluefin_dx_nvidia + '
-
+    [ucore]=' + ucore + '
+    [ucore-minimal]=' + ucore_minimal + '
+    [ucore-hci]=' + ucore_hci + '
 )'
 
 # Build Containers
@@ -42,6 +44,12 @@ bluefin_nvidia := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.imag
 bluefin_dx := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin-dx")
 [private]
 bluefin_dx_nvidia := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "bluefin-dx-nvidia")
+[private]
+ucore := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore")
+[private]
+ucore_minimal := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore-minimal")
+[private]
+ucore_hci := shell('yq -r ".images[] | select(.name == \"$2\") | \"\\(.image):\\(.tag)@\\(.digest)\"" $1', image-file, "ucore-hci")
 
 [private]
 default:
@@ -96,6 +104,7 @@ build-image image="bluefin":
     case "{{ image }}" in
     "bluefin"*) BUILD_ARGS+=("--cpp-flag=-DDESKTOP") ;;
     "bazzite"*) BUILD_ARGS+=("--cpp-flag=-DBAZZITE") ;;
+    "ucore"*) BUILD_ARGS+=("--cpp-flag=-DCORE") ;;
     esac
 
     # Check Base Container
