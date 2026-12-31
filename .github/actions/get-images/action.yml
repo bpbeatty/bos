@@ -29,8 +29,8 @@ runs:
           images+=("bluefin-nvidia" "bluefin-dx-nvidia")
           ;;
         "Server")
-          images+=("ucore-minimal" "ucore" "ucore-nvidia")
-          images+=("ucore-hci" "ucore-hci-nvidia")
+          images+=("ucore-minimal" "ucore")
+          images+=("ucore-hci")
           ;;
         esac
 

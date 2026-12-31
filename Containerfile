@@ -15,6 +15,16 @@ ARG IMAGE="bluefin"
 ARG SET_X=""
 ARG VERSION="bos"
 
+#ifdef DESKTOP
+ENV IMAGE_FLAVOR=desktop
+#endif
+#ifdef BAZZITE
+ENV IMAGE_FLAVOR=bazzite
+#endif
+#ifdef CORE
+ENV IMAGE_FLAVOR=core
+#endif
+
 RUN --mount=type=bind,from=ctx,src=/,target=/ctx,rw \
     --mount=type=bind,from=config,src=/rpms,dst=/ctx/rpms/config \
     --mount=type=cache,dst=/var/cache \

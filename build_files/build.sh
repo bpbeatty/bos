@@ -16,7 +16,10 @@ rsync -rvK /ctx/usr /
 
 /ctx/fetch-quadlets.sh
 
-/ctx/base-image-changes.sh
+if [[ "${IMAGE_FLAVOR:-}" == "desktop" || "${IMAGE_FLAVOR:-}" == "bazzite" ]]; then
+    /ctx/base-image-changes.sh
+fi
+
 
 /ctx/rebuild-initramfs.sh
 

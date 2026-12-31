@@ -32,6 +32,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image_flavor: ["Desktop"]
+        image_flavor: ["Desktop", "Server"]
     with:
       image_flavor: ${{ matrix.image_flavor }}
